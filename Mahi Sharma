@@ -1,0 +1,66 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX 100
+
+// Function to print the LCS
+void LCS(char str1[], char str2[]) {
+    int len1 = strlen(str1);
+    int len2 = strlen(str2);
+
+    int dp[MAX][MAX]; // DP table
+    int i, j;
+
+    // Build the DP table
+    for (i = 0; i <= len1; i++) {
+        for (j = 0; j <= len2; j++) {
+            if (i == 0 || j == 0)
+                dp[i][j] = 0;
+            else if (str1[i - 1] == str2[j - 1])
+                dp[i][j] = dp[i - 1][j - 1] + 1;
+            else
+                dp[i][j] = (dp[i - 1][j] > dp[i][j - 1]) ? dp[i - 1][j] : dp[i][j - 1];
+        }
+    }
+
+    int length = dp[len1][len2];
+    printf("\nLength of LCS: %d\n", length);
+
+    // Backtracking to find the LCS string
+    char lcs[MAX];
+    lcs[length] = '\0'; // Null terminate
+
+    i = len1;
+    j = len2;
+    while (i > 0 && j > 0) {
+        if (str1[i - 1] == str2[j - 1]) {
+            lcs[length - 1] = str1[i - 1];
+            i--;
+            j--;
+            length--;
+        } else if (dp[i - 1][j] > dp[i][j - 1]) {
+            i--;
+        } else {
+            j--;
+        }
+    }
+
+    if (dp[len1][len2] > 0)
+        printf("LCS: %s\n", lcs);
+    else
+        printf("No Common Subsequence Found.\n");
+}
+
+int main() {
+    char str1[MAX], str2[MAX];
+
+    printf("Enter first string: ");
+    scanf("%s", str1);
+
+    printf("Enter second string: ");
+    scanf("%s", str2);
+
+    LCS(str1, str2);
+
+    return 0;
+}
